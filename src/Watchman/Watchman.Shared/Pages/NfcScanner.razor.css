@@ -1,0 +1,330 @@
+.nfc-scanner-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.header-section {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header-section h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    color: #2c3e50;
+}
+
+.subtitle {
+    font-size: 1.1rem;
+    color: #7f8c8d;
+    margin-bottom: 0;
+}
+
+.status-section {
+    margin-bottom: 30px;
+}
+
+.status-card {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 12px;
+    border: 2px solid;
+    background: white;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.status-card.available {
+    border-color: #27ae60;
+    background: linear-gradient(135deg, #f8fff8 0%, #e8f5e8 100%);
+}
+
+.status-card.unavailable {
+    border-color: #e74c3c;
+    background: linear-gradient(135deg, #fff8f8 0%, #f5e8e8 100%);
+}
+
+.status-icon {
+    font-size: 2rem;
+    margin-right: 20px;
+}
+
+.status-info h3 {
+    margin: 0 0 5px 0;
+    font-size: 1.3rem;
+    color: #2c3e50;
+}
+
+.status-info p {
+    margin: 0;
+    color: #34495e;
+}
+
+.controls-section {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.scan-controls {
+    margin-bottom: 20px;
+}
+
+.btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.btn-start {
+    background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    color: white;
+}
+
+.btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(39, 174, 96, 0.3);
+}
+
+.btn-stop {
+    background: linear-gradient(135deg, #e74c3c 0%, #ec7063 100%);
+    color: white;
+}
+
+.btn-stop:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(231, 76, 60, 0.3);
+}
+
+.btn-clear {
+    background: linear-gradient(135deg, #95a5a6 0%, #bdc3c7 100%);
+    color: white;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+.btn-debug {
+    background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%);
+    color: white;
+    padding: 12px 24px;
+    font-size: 1rem;
+    margin-top: 10px;
+}
+
+.btn-debug:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(155, 89, 182, 0.3);
+}
+
+.debug-section {
+    margin: 20px 0;
+    padding: 15px;
+    background: #f8f9fa;
+    border: 2px dashed #9b59b6;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.scanning-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 30px;
+    margin-top: 20px;
+}
+
+.pulse-animation {
+    position: relative;
+    width: 100px;
+    height: 100px;
+}
+
+.pulse-circle, .pulse-circle-2 {
+    position: absolute;
+    border: 3px solid #3498db;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+.pulse-circle {
+    width: 100px;
+    height: 100px;
+}
+
+.pulse-circle-2 {
+    width: 100px;
+    height: 100px;
+    animation-delay: 1s;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: scale(1.2);
+        opacity: 0;
+    }
+}
+
+.scanning-indicator p {
+    color: #3498db;
+    font-weight: 600;
+    text-align: center;
+    margin: 0;
+}
+
+.enable-nfc-prompt {
+    padding: 20px;
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 12px;
+    text-align: center;
+    color: #856404;
+}
+
+.results-section {
+    margin-top: 30px;
+}
+
+.results-section h2 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+.clear-results {
+    text-align: right;
+    margin-bottom: 15px;
+}
+
+.tags-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.tag-card {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.tag-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.tag-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+
+.tag-id {
+    font-family: 'Courier New', monospace;
+    color: #2c3e50;
+}
+
+.tag-time {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.tag-content {
+    margin-bottom: 15px;
+}
+
+.tag-type, .tag-data {
+    margin-bottom: 8px;
+}
+
+.content-text {
+    font-family: 'Courier New', monospace;
+    background: #f8f9fa;
+    padding: 4px 8px;
+    border-radius: 4px;
+    color: #495057;
+}
+
+.tag-technical details summary {
+    cursor: pointer;
+    color: #3498db;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.technical-details {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.tech-item {
+    margin-bottom: 5px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+}
+
+.error-section {
+    margin-top: 20px;
+}
+
+.error-card {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    border-radius: 8px;
+    color: #721c24;
+}
+
+.error-icon {
+    font-size: 1.5rem;
+    margin-right: 15px;
+}
+
+.error-content {
+    flex: 1;
+}
+
+@media (max-width: 768px) {
+    .nfc-scanner-container {
+        padding: 15px;
+    }
+    
+    .status-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .status-icon {
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+    
+    .tag-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}

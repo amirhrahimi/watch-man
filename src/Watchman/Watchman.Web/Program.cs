@@ -17,6 +17,10 @@ namespace Watchman
             // Add device-specific services used by the Watchman.Shared project
             builder.Services.AddSingleton<IFormFactor, FormFactor>();
 
+            // Add HTTP client and data services
+            builder.Services.AddHttpClient();
+            builder.Services.AddTransient<IUserService, UserService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
