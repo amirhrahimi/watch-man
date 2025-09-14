@@ -1,0 +1,269 @@
+@page "/nfc-scanner"
+@using Watchman.Shared.Services
+@inject INfcService NfcService
+@implements IDisposable
+
+<PageTitle>NFC Scanner</PageTitle>
+
+<div class="nfc-scanner-container">
+    <div class="header-section">
+        <h1>🔍 NFC Scanner</h1>
+        <p class="subtitle">Scan custom NFC tags and view their content</p>
+    </div>
+
+    <div class="status-section">
+        <div class="status-card @(nfcAvailable ? "available" : "unavailable")">
+            <div class="status-icon">
+                @if (nfcAvailable && nfcEnabled)
+                {
+                    <span class="icon-success">✅</span>
+                }
+                else if (nfcAvailable && !nfcEnabled)
+                {
+                    <span class="icon-warning">⚠️</span>
+                }
+                else
+                {
+                    <span class="icon-error">❌</span>
+                }
+            </div>
+            <div class="status-info">
+                <h3>NFC Status</h3>
+                <p>
+                    @if (!nfcAvailable)
+                    {
+                        <span>Not Available - NFC is not supported on this device</span>
+                    }
+                    else if (!nfcEnabled)
+                    {
+                        <span>Disabled - Please enable NFC in device settings</span>
+                    }
+                    else
+                    {
+                        <span>Ready - NFC is available and enabled</span>
+                    }
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls-section">
+        @if (nfcAvailable && nfcEnabled)
+        {
+            <div class="scan-controls">
+                @if (!isScanning)
+                {
+                    <button class="btn btn-start" @onclick="StartScanning">
+                        <span class="btn-icon">📡</span>
+                        Start Scanning
+                    </button>
+                }
+                else
+                {
+                    <button class="btn btn-stop" @onclick="StopScanning">
+                        <span class="btn-icon">⏹️</span>
+                        Stop Scanning
+                    </button>
+                }
+            </div>
+
+            @if (isScanning)
+            {
+                <div class="scanning-indicator">
+                    <div class="pulse-animation">
+                        <div class="pulse-circle"></div>
+                        <div class="pulse-circle-2"></div>
+                    </div>
+                    <p>Listening for NFC tags... Bring a tag close to your device</p>
+                </div>
+            }
+
+            <!-- Debug Test Button -->
+            <div class="debug-section">
+                <button class="btn btn-debug" @onclick="SimulateTagDetection">
+                    <span class="btn-icon">🔬</span>
+                    Simulate Tag (Debug)
+                </button>
+            </div>
+        }
+        else if (nfcAvailable && !nfcEnabled)
+        {
+            <div class="enable-nfc-prompt">
+                <p>Please enable NFC in your device settings to use this feature.</p>
+            </div>
+        }
+    </div>
+
+    @if (scannedTags.Any())
+    {
+        <div class="results-section">
+            <h2>📋 Scanned Tags</h2>
+            <div class="clear-results">
+                <button class="btn btn-clear" @onclick="ClearResults">Clear All</button>
+            </div>
+            
+            <div class="tags-list">
+                @foreach (var tag in scannedTags.OrderByDescending(t => t.DetectedAt))
+                {
+                    <div class="tag-card">
+                        <div class="tag-header">
+                            <div class="tag-id">
+                                <strong>ID:</strong> @(tag.Id ?? "Unknown")
+                            </div>
+                            <div class="tag-time">
+                                @tag.DetectedAt.ToString("HH:mm:ss")
+                            </div>
+                        </div>
+                        <div class="tag-content">
+                            <div class="tag-type">
+                                <strong>Type:</strong> @(tag.Type ?? "Unknown")
+                            </div>
+                            <div class="tag-data">
+                                <strong>Content:</strong> 
+                                <span class="content-text">@(tag.Content ?? "No content")</span>
+                            </div>
+                        </div>
+                        @if (tag.TechnicalInfo.Any())
+                        {
+                            <div class="tag-technical">
+                                <details>
+                                    <summary>Technical Details</summary>
+                                    <div class="technical-details">
+                                        @foreach (var info in tag.TechnicalInfo)
+                                        {
+                                            <div class="tech-item">
+                                                <strong>@info.Key:</strong> @info.Value
+                                            </div>
+                                        }
+                                    </div>
+                                </details>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (errorMessage != null)
+    {
+        <div class="error-section">
+            <div class="error-card">
+                <span class="error-icon">⚠️</span>
+                <div class="error-content">
+                    <strong>Error:</strong> @errorMessage
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private bool nfcAvailable;
+    private bool nfcEnabled;
+    private bool isScanning = false;
+    private string? errorMessage;
+    private List<NfcTagInfo> scannedTags = new();
+
+    protected override void OnInitialized()
+    {
+        UpdateNfcStatus();
+        NfcService.TagDetected += OnTagDetected;
+        NfcService.AvailabilityChanged += OnAvailabilityChanged;
+    }
+
+    private void UpdateNfcStatus()
+    {
+        nfcAvailable = NfcService.IsAvailable;
+        nfcEnabled = NfcService.IsEnabled;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task StartScanning()
+    {
+        try
+        {
+            errorMessage = null;
+            await NfcService.StartListeningAsync();
+            isScanning = true;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            isScanning = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task StopScanning()
+    {
+        try
+        {
+            await NfcService.StopListeningAsync();
+            isScanning = false;
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = ex.Message;
+            StateHasChanged();
+        }
+    }
+
+    private void OnTagDetected(object? sender, NfcTagInfo tagInfo)
+    {
+        scannedTags.Add(tagInfo);
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void OnAvailabilityChanged(object? sender, bool isEnabled)
+    {
+        nfcEnabled = isEnabled;
+        if (!isEnabled && isScanning)
+        {
+            isScanning = false;
+        }
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void ClearResults()
+    {
+        scannedTags.Clear();
+        StateHasChanged();
+    }
+
+    private void SimulateTagDetection()
+    {
+        // Create a fake NFC tag for testing
+        var fakeTag = new NfcTagInfo
+        {
+            Id = "04:A1:B2:C3:D4:E5:F6",
+            Type = "NDEF Text",
+            Content = "Hello from simulated NFC tag! This is a test message.",
+            DetectedAt = DateTime.Now,
+            TechnicalInfo = new Dictionary<string, object>
+            {
+                ["RecordCount"] = 1,
+                ["IsEmpty"] = false,
+                ["TypeFormat"] = "NfcNdefTypeFormat.WellKnown",
+                ["MimeType"] = "text/plain",
+                ["Simulated"] = true
+            }
+        };
+
+        scannedTags.Add(fakeTag);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NfcService.TagDetected -= OnTagDetected;
+        NfcService.AvailabilityChanged -= OnAvailabilityChanged;
+        
+        if (isScanning)
+        {
+            _ = Task.Run(async () => await NfcService.StopListeningAsync());
+        }
+    }
+}

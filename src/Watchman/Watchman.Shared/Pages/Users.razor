@@ -1,0 +1,123 @@
+@page "/users"
+@using Watchman.Shared.Models
+@using Watchman.Shared.Services
+@inject IUserService UserService
+
+<PageTitle>Users</PageTitle>
+
+<div class="users-container">
+    <div class="header-section">
+        <h1>👥 Users Directory</h1>
+        <p class="subtitle">Sample data from JSONPlaceholder API</p>
+        <button class="btn btn-primary refresh-btn" @onclick="LoadUsers" disabled="@isLoading">
+            @if (isLoading)
+            {
+                <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                <span>Loading...</span>
+            }
+            else
+            {
+                <span>🔄 Refresh</span>
+            }
+        </button>
+    </div>
+
+    @if (isLoading && users.Count == 0)
+    {
+        <div class="loading-container">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="loading-text">Fetching users...</p>
+        </div>
+    }
+    else if (users.Count == 0)
+    {
+        <div class="no-data-container">
+            <h3>😔 No users found</h3>
+            <p>Unable to load user data. Please check your connection and try again.</p>
+        </div>
+    }
+    else
+    {
+        <div class="users-grid">
+            @foreach (var user in users)
+            {
+                <div class="user-card">
+                    <div class="user-avatar">
+                        <span class="avatar-text">@GetInitials(user.Name)</span>
+                    </div>
+                    <div class="user-info">
+                        <h3 class="user-name">@user.Name</h3>
+                        <p class="user-username">@("@" + user.Username)</p>
+                        
+                        <div class="user-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📧</span>
+                                <span class="detail-text">@user.Email</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">📱</span>
+                                <span class="detail-text">@user.Phone</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🌐</span>
+                                <span class="detail-text">@user.Website</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🏢</span>
+                                <span class="detail-text">@user.Company.Name</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">📍</span>
+                                <span class="detail-text">@user.Address.City, @user.Address.Zipcode</span>
+                            </div>
+                        </div>
+                        
+                        <div class="company-motto">
+                            <em>"@user.Company.CatchPhrase"</em>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<User> users = new();
+    private bool isLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task LoadUsers()
+    {
+        isLoading = true;
+        StateHasChanged();
+
+        try
+        {
+            users = await UserService.GetUsersAsync();
+        }
+        finally
+        {
+            isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private string GetInitials(string name)
+    {
+        if (string.IsNullOrEmpty(name))
+            return "??";
+
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1)
+            return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        
+        return (parts[0][0].ToString() + parts[^1][0].ToString()).ToUpper();
+    }
+}

@@ -12,6 +12,13 @@
     <key>UIRequiredDeviceCapabilities</key>
     <array>
         <string>arm64</string>
+        <string>nfc</string>
+    </array>
+    <!-- NFC Capability -->
+    <key>com.apple.developer.nfc.readersession.formats</key>
+    <array>
+        <string>NDEF</string>
+        <string>TAG</string>
     </array>
     <key>UISupportedInterfaceOrientations</key>
     <array>
